@@ -4,6 +4,9 @@ title: "협업을 도구가 아니라 계약으로 만들기: API, DB, 오류 �
 date: 2026-08-01 20:00:00 +0900
 categories: [협업, 운영]
 tags: [API계약, SLO, Flyway, Alertmanager, Sentry]
+description: "프론트·백엔드가 같은 상태를 보도록 API 계약, Flyway 스키마 변경, Sentry 오류 알림을 변경 지점에 남기고 검증한 협업 기준입니다."
+redirect_from:
+  - /협업/운영/2026/08/01/ops-collaboration-quality.html
 ---
 
 협업은 회의를 많이 하거나 도구를 많이 쓰는 것으로 좋아지지 않았다. Flown LMS를 만들며 실제로 막혔던 지점은 더 단순했다. 프론트엔드는 어떤 요청과 응답을 믿고 개발해야 하는지, 백엔드는 어떤 DB 변경이 배포를 막을 수 있는지, 장애가 났을 때 누가 어떤 정보를 보고 움직여야 하는지가 불명확했다.

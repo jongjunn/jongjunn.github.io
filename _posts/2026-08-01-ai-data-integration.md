@@ -4,6 +4,9 @@ title: "AI라고 부르기 전에: CP-SAT, FSRS, rule-based 기능을 서비스�
 date: 2026-08-01 21:00:00 +0900
 categories: [백엔드, 데이터]
 tags: [CP-SAT, FSRS, rule-based, 비동기]
+description: "학습 스케줄·복습일·이탈위험 기능에 CP-SAT 최적화, FSRS 라이브러리, rule-based 점수를 붙인 과정과, 이를 AI라고 부르기 전에 그은 경계를 정리했습니다."
+redirect_from:
+  - /백엔드/데이터/2026/08/01/ai-data-integration.html
 ---
 
 Flown LMS에는 개인화 학습 스케줄, 복습일 계산, 이탈위험 점수 같은 기능이 있었다. 겉으로는 AI 기능처럼 보일 수 있지만, 이 글에서는 먼저 선을 긋는다.

@@ -14,5 +14,18 @@ layout: default
   <div class="content">
     {{ content }}
   </div>
+  {% assign tcat = page.categories.last %}
+  {% assign others = site.posts | where_exp: "p", "p.url != page.url" %}
+  {% assign related = others | where_exp: "p", "p.categories contains tcat" %}
+  {% if related.size == 0 %}{% assign tcat = page.categories.first %}{% assign related = others | where_exp: "p", "p.categories contains tcat" %}{% endif %}
+  {% if related.size > 0 %}
+  <nav class="related" aria-label="관련 글">
+    <h2>관련 글</h2>
+    <ul>
+      {% for p in related limit:3 %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{% endfor %}
+    </ul>
+    <p><a href="{{ '/topics/' | relative_url }}#{{ tcat | slugify: 'unicode' }}">‘{{ tcat }}’ 주제 글 전체 보기</a></p>
+  </nav>
+  {% endif %}
   <a class="back" href="{{ '/' | relative_url }}">글 목록으로</a>
 </article>
