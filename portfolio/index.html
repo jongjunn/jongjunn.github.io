@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>박종준 포트폴리오 | jongjunn</title>
+<meta name="description" content="백엔드 개발자 박종준 — 결제 정합성 · 비동기 이벤트 · 멱등성으로 무음 실패를 막은 기록들">
+<meta property="og:title" content="박종준 포트폴리오 | jongjunn">
+<meta property="og:description" content="문제를 정의하고, 정합성으로 증명합니다 — 백엔드 개발자 박종준">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --blue:#3182f6;
+  --blue-strong:#1b64da;
+  --blue-soft:#e8f3ff;
+  --text:#191f28;
+  --sub:#4e5968;
+  --faint:#8b95a1;
+  --bg:#ffffff;
+  --bg-soft:#f2f4f6;
+  --border:#e5e8eb;
+  --card:#ffffff;
+  --hero-grad:linear-gradient(180deg,#eaf3ff 0%,#f4f8ff 42%,#ffffff 100%);
+  --shadow-sm:0 1px 3px rgba(25,31,40,.06),0 1px 2px rgba(25,31,40,.04);
+  --shadow-md:0 6px 24px rgba(25,31,40,.08);
+  --shadow-lg:0 12px 40px rgba(25,31,40,.10);
+  --maxw:1080px;
+}
+:root.dark{
+  --blue:#4e93fb;
+  --blue-strong:#78aefc;
+  --blue-soft:rgba(49,130,246,.15);
+  --text:#f2f4f6;
+  --sub:#b0b8c1;
+  --faint:#6b7684;
+  --bg:#17171c;
+  --bg-soft:#202027;
+  --border:rgba(255,255,255,.08);
+  --card:#1d1d24;
+  --hero-grad:linear-gradient(180deg,#1a2233 0%,#191a22 45%,#17171c 100%);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.4);
+  --shadow-md:0 6px 24px rgba(0,0,0,.5);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--text);background:var(--bg);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  transition:background .3s,color .3s;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 20px}
+.blue{color:var(--blue)}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;height:100%;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 3px 10px rgba(49,130,246,.35)}
+.nav-links{display:flex;align-items:center;gap:2px}
+.nav-links a{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--sub);transition:.15s}
+.nav-links a:hover{color:var(--text);background:var(--bg-soft)}
+.nav-links a.active{color:var(--blue);font-weight:600}
+.nav-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--sub);display:grid;place-items:center;cursor:pointer;transition:.15s}
+.icon-btn:hover{color:var(--text);background:var(--bg-soft)}
+.icon-btn svg{width:18px;height:18px}
+.hamburger{display:none}
+.moon{display:block}.sun{display:none}
+:root.dark .moon{display:none}:root.dark .sun{display:block}
+.mobile-menu{display:none;position:fixed;top:60px;left:0;right:0;z-index:99;background:var(--bg);border-bottom:1px solid var(--border);padding:6px 20px 14px}
+.mobile-menu a{display:block;padding:12px 6px;font-size:15px;font-weight:500;color:var(--sub);border-bottom:1px solid var(--border)}
+.mobile-menu a:last-child{border-bottom:none}
+.mobile-menu.open{display:block}
+
+main{padding-top:60px}
+section{padding:64px 0}
+.eyebrow{font-size:12px;letter-spacing:1px;color:var(--blue);font-weight:700;text-transform:uppercase}
+.sec-title{font-size:clamp(1.5rem,3.4vw,2rem);font-weight:800;letter-spacing:-.03em;margin:8px 0 0}
+.sec-sub{color:var(--sub);margin:8px 0 0;font-size:.98rem}
+.sec-head{margin-bottom:36px}
+
+/* hero */
+.hero{background:var(--hero-grad);padding:0}
+.hero-inner{max-width:var(--maxw);margin:0 auto;padding:88px 20px 72px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero-copy .eyebrow{font-size:12px}
+.hero-copy h1{font-size:clamp(2.1rem,5vw,3.1rem);font-weight:800;letter-spacing:-.04em;line-height:1.18;margin:14px 0 0}
+.hero-copy p.lead{margin:18px 0 0;color:var(--sub);font-size:clamp(1rem,2vw,1.12rem);max-width:460px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:14px;font-size:15px;font-weight:600;transition:.18s;border:1px solid transparent;cursor:pointer}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(49,130,246,.28)}
+.btn-primary:hover{background:var(--blue-strong);transform:translateY(-2px);box-shadow:0 10px 24px rgba(49,130,246,.34)}
+.btn-ghost{border-color:var(--border);color:var(--text);background:var(--card)}
+.btn-ghost:hover{background:var(--bg-soft);transform:translateY(-2px)}
+.btn svg{width:16px;height:16px}
+
+/* profile card */
+.profile{background:var(--card);border:1px solid var(--border);border-radius:28px;padding:34px 30px;box-shadow:var(--shadow-lg);max-width:440px;margin:0 auto;width:100%}
+.avatar-wrap{display:flex;justify-content:center}
+.avatar{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:center top;border:4px solid var(--card);box-shadow:0 0 0 1px var(--border),0 10px 26px rgba(25,31,40,.14);background:var(--bg-soft)}
+.profile h2{text-align:center;font-size:1.75rem;font-weight:800;letter-spacing:-.03em;margin:20px 0 0}
+.profile .role{text-align:center;color:var(--faint);font-size:12.5px;font-weight:600;letter-spacing:1.5px;margin-top:6px}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.pstat{background:var(--bg-soft);border-radius:16px;padding:16px 12px;text-align:center}
+.pstat .n{font-size:1.55rem;font-weight:800;color:var(--blue);letter-spacing:-.02em}
+.pstat .l{font-size:12px;color:var(--faint);margin-top:2px;font-weight:500}
+.picons{display:flex;justify-content:center;gap:12px;margin-top:24px}
+.picons a{width:46px;height:46px;border-radius:12px;border:1px solid var(--border);display:grid;place-items:center;color:var(--sub);transition:.18s}
+.picons a:hover{color:var(--blue);border-color:var(--blue);background:var(--blue-soft);transform:translateY(-2px)}
+.picons svg{width:20px;height:20px}
+
+/* cards */
+.work-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:34px;box-shadow:var(--shadow-sm);transition:transform .22s,box-shadow .22s,border-color .22s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--blue) 40%,var(--border))}
+.card.feature{grid-column:1 / -1}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.chip{font-size:12.5px;font-weight:600;color:var(--sub);background:var(--bg-soft);padding:5px 11px;border-radius:9px}
+.card h3{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;margin:0}
+.card.feature h3{font-size:1.55rem}
+.card .desc{color:var(--sub);margin:10px 0 0;font-size:.97rem}
+.card .desc b{color:var(--text);font-weight:700}
+.metrics{display:flex;gap:44px;flex-wrap:wrap;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.metric .m-n{font-size:clamp(1.7rem,3.2vw,2.15rem);font-weight:800;color:var(--blue);letter-spacing:-.02em;line-height:1}
+.metric .m-l{font-size:12px;color:var(--faint);margin-top:7px;font-weight:500}
+.card .role-line{font-size:12.5px;color:var(--faint);margin-top:16px;font-weight:500}
+.card .role-line a{color:var(--blue);font-weight:600}
+
+/* skills */
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.skill-cat{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px;box-shadow:var(--shadow-sm);transition:box-shadow .22s,border-color .22s}
+.skill-cat:hover{box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--blue) 30%,var(--border))}
+.skill-cat .cat-h{display:flex;align-items:center;gap:9px;font-size:1rem;font-weight:700;margin:0}
+.skill-cat .cat-h .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.skill-cat .cat-sub{font-size:12.5px;color:var(--faint);margin:5px 0 16px}
+.skill-pills{display:flex;flex-wrap:wrap;gap:8px}
+.skill{display:inline-flex;align-items:center;background:var(--bg-soft);border:1px solid var(--border);color:var(--sub);font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;transition:.15s}
+.skill:hover{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,var(--border));background:var(--blue-soft)}
+
+/* education */
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.edu-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px;box-shadow:var(--shadow-sm);display:flex;gap:16px;align-items:flex-start}
+.edu-ico{width:44px;height:44px;border-radius:13px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex-shrink:0}
+.edu-ico svg{width:22px;height:22px}
+.edu-card .edu-when{font-size:12.5px;color:var(--faint);font-weight:600}
+.edu-card h3{font-size:1.12rem;font-weight:700;margin:4px 0 0;letter-spacing:-.01em}
+.edu-card .edu-meta{font-size:13px;color:var(--sub);margin-top:3px}
+.edu-card .edu-desc{font-size:13.5px;color:var(--sub);margin-top:9px}
+
+/* timeline */
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.tl-item{position:relative;padding:0 0 38px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-25px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--blue)}
+.tl-item.now::before{background:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.tl-date{font-size:13px;color:var(--faint);font-weight:600}
+.tl-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px}
+.tl-title h3{font-size:1.15rem;font-weight:700;margin:0;letter-spacing:-.01em}
+.badge{font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);padding:3px 9px;border-radius:7px;letter-spacing:.3px}
+.tl-org{font-size:13.5px;color:var(--faint);margin-top:3px}
+.tl-desc{color:var(--sub);margin-top:9px;font-size:.96rem}
+.tl-chips{margin-top:13px}
+
+/* side */
+.side-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.side-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;box-shadow:var(--shadow-sm);transition:transform .22s,box-shadow .22s,border-color .22s;display:flex;flex-direction:column}
+.side-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--blue) 40%,var(--border))}
+.side-tag{font-size:11px;letter-spacing:1px;color:var(--faint);font-weight:700;text-transform:uppercase}
+.side-card h3{font-size:1.2rem;font-weight:700;margin:11px 0 0;letter-spacing:-.01em}
+.side-card .desc{color:var(--sub);font-size:.94rem;margin:8px 0 0;flex:1}
+.side-card .link{margin-top:16px;font-size:13px;color:var(--blue);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.side-card .link svg{width:13px;height:13px}
+
+/* contact */
+.contact-card{background:var(--blue-soft);border:1px solid color-mix(in srgb,var(--blue) 22%,var(--border));border-radius:26px;padding:clamp(32px,5vw,52px);text-align:center}
+.contact-card .eyebrow{color:var(--blue)}
+.contact-card h2{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:800;letter-spacing:-.02em;margin:8px 0 0}
+.contact-card p{color:var(--sub);margin:14px auto 0;max-width:520px}
+.contact-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+
+footer{border-top:1px solid var(--border);padding:32px 0;color:var(--faint)}
+.foot-inner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.foot-inner span{font-size:13px}
+.foot-links{display:flex;gap:16px}
+.foot-links a{font-size:13px;color:var(--faint);transition:.15s}
+.foot-links a:hover{color:var(--blue)}
+
+.fab{position:fixed;right:24px;bottom:24px;z-index:80;width:54px;height:54px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;box-shadow:0 8px 24px rgba(49,130,246,.42);transition:.18s}
+.fab:hover{background:var(--blue-strong);transform:scale(1.08)}
+.fab svg{width:23px;height:23px}
+
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:860px){
+  .nav-links{display:none}
+  .hamburger{display:grid}
+  .hero-inner{grid-template-columns:1fr;gap:36px;padding:64px 20px 56px;text-align:center}
+  .hero-copy p.lead{margin-left:auto;margin-right:auto}
+  .hero-actions{justify-content:center}
+  .work-grid,.side-grid,.skills-grid,.edu-grid{grid-template-columns:1fr}
+  .card{padding:26px}
+  .metrics{gap:28px}
+  section{padding:52px 0}
+}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a id="top"></a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand"><span class="brand-mark">박</span><span>박종준</span></a>
+    <div class="nav-links">
+      <a href="#top">Home</a>
+      <a href="#career">Resume</a>
+      <a href="#work" class="active">Portfolio</a>
+      <a href="https://jongjunn.github.io" target="_blank" rel="noopener">Blog</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" id="theme" aria-label="다크 모드 전환">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+      </button>
+      <button class="icon-btn hamburger" id="burger" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#top">Home</a><a href="#career">Resume</a><a href="#work">Portfolio</a>
+  <a href="https://jongjunn.github.io" target="_blank" rel="noopener">Blog</a><a href="#contact">Contact</a>
+</div>
+
+<main>
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow reveal">PORTFOLIO · BACKEND ENGINEER</div>
+        <h1 class="reveal">문제를 정의하고,<br><span class="blue">정합성</span>으로 증명합니다</h1>
+        <p class="lead reveal">결제 정합성 · 비동기 이벤트 · 멱등성 — 무음으로 실패하는 지점을 먼저 찾아 막는 백엔드 신입입니다.</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="#work">대표 프로젝트 보기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost" href="mailto:jongjunny2001@gmail.com">연락하기</a>
+        </div>
+      </div>
+
+      <div class="profile reveal">
+        <div class="avatar-wrap"><img class="avatar" src="profile.jpg" alt="박종준 프로필 사진" width="150" height="150"></div>
+        <h2>박종준</h2>
+        <div class="role">BACKEND ENGINEER</div>
+        <div class="pstats">
+          <div class="pstat"><div class="n tnum">3</div><div class="l">대표 프로젝트</div></div>
+          <div class="pstat"><div class="n tnum">12+</div><div class="l">기술 스택</div></div>
+          <div class="pstat"><div class="n tnum">380+</div><div class="l">커밋</div></div>
+          <div class="pstat"><div class="n tnum">68+</div><div class="l">테스트</div></div>
+        </div>
+        <div class="picons">
+          <a href="https://github.com/jongjunn" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.27.74-1.56-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.26 5.69.42.36.8 1.08.8 2.18v3.24c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
+          <a href="https://jongjunn.github.io" target="_blank" rel="noopener" aria-label="Blog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></a>
+          <a href="mailto:jongjunny2001@gmail.com" aria-label="Email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORK -->
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">SELECTED WORK</div>
+        <h2 class="sec-title">대표 프로젝트</h2>
+        <p class="sec-sub">직접 설계하고, 부수고, 다시 세운 백엔드 기록들</p>
+      </div>
+      <div class="work-grid">
+        <article class="card feature reveal">
+          <div class="chips"><span class="chip">Java</span><span class="chip">Spring Boot</span><span class="chip">Amazon SQS</span><span class="chip">Outbox Pattern</span><span class="chip">Redis</span></div>
+          <h3>잇다(itda) — 토큰 미터링 파이프라인</h3>
+          <p class="desc">회의 캡처로 조직 기억을 축적하는 그룹웨어. AI 분석 파이프라인의 토큰 사용량을 과금하는 미터링 도메인을 담당했습니다. SQS 중복 전달·강제 재실행에도 이중 과금이 없도록 <b>job_id UNIQUE 멱등키 + Outbox 릴레이</b>로 <b>effectively exactly-once</b>를 보장했습니다.</p>
+          <div class="metrics">
+            <div class="metric"><div class="m-n tnum">0건</div><div class="m-l">SQS 중복·재실행 이중 과금</div></div>
+            <div class="metric"><div class="m-n tnum">5회 → DLQ</div><div class="m-l">지수 백오프 후 dead-letter 격리</div></div>
+            <div class="metric"><div class="m-n tnum">V7.0–7.18</div><div class="m-l">Flyway 전용 버전 레인 (BE 6명)</div></div>
+          </div>
+          <div class="role-line">Backend · PO 겸임 · 2026.07–2026.08 · 원티드 프리온보딩 팀 프로젝트</div>
+        </article>
+
+        <article class="card reveal">
+          <div class="chips"><span class="chip">Java</span><span class="chip">Spring Boot</span><span class="chip">Redis + Lua</span><span class="chip">MySQL</span></div>
+          <h3>Flown — 결제·환불 정합성</h3>
+          <p class="desc">온라인 강의 수강·결제·이용권 서비스. 결제 승인과 이용권 지급 상태가 어긋나는 <b>무음 실패</b>를 발견·수정하고, Redis SETNX + Lua 소유 토큰 분산 락을 PG 승인 이전 단계에 직접 구현해 중복 결제를 차단했습니다.</p>
+          <div class="metrics">
+            <div class="metric"><div class="m-n tnum">50스레드</div><div class="m-l">동시 결제 → confirm·markPaid 각 1회</div></div>
+            <div class="metric"><div class="m-n tnum">2단 락</div><div class="m-l">Redis 분산락 + DB 비관적 락</div></div>
+          </div>
+          <div class="role-line">결제·주문·이용권·환불 담당 · 2026.04–2026.08 · <a href="https://github.com/Hard-Click/Hard-Click-BackEnd" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="chips"><span class="chip">Python</span><span class="chip">OR-Tools</span><span class="chip">CP-SAT</span><span class="chip">FSRS</span></div>
+          <h3>Python AI 서버 — 학습 최적화</h3>
+          <p class="desc">OR-Tools CP-SAT로 마감·주간 용량·선수관계를 만족하는 주간 학습 배치를 생성하고, FSRS로 복습 주기를 관리하는 Python 서버. Clean Architecture 4계층으로 설계했으며 <b>레포 커밋 1위</b> 기여자입니다.</p>
+          <div class="metrics">
+            <div class="metric"><div class="m-n tnum">68개</div><div class="m-l">도메인 유닛 테스트 직접 작성</div></div>
+            <div class="metric"><div class="m-n tnum">커밋 1위</div><div class="m-l">Python-Server 레포 기여도</div></div>
+          </div>
+          <div class="role-line">데이터·최적화 도메인 · 2026.04–2026.08 · <a href="https://github.com/Hard-Click/Python-Server" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">TECH STACK</div>
+        <h2 class="sec-title">기술 스택</h2>
+        <p class="sec-sub">직접 코드로 다뤄본 기술만 정리했습니다</p>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-cat reveal">
+          <h3 class="cat-h"><span class="dot"></span>백엔드 코어</h3>
+          <p class="cat-sub">Java · Spring 기반 REST API와 도메인 설계</p>
+          <div class="skill-pills">
+            <span class="skill">Java</span><span class="skill">Spring Boot</span><span class="skill">JPA</span><span class="skill">REST API</span><span class="skill">Python</span>
+          </div>
+        </div>
+        <div class="skill-cat reveal">
+          <h3 class="cat-h"><span class="dot"></span>데이터 &amp; 메시징</h3>
+          <p class="cat-sub">정합성·비동기 이벤트 처리의 핵심</p>
+          <div class="skill-pills">
+            <span class="skill">MySQL</span><span class="skill">Redis</span><span class="skill">Amazon SQS</span><span class="skill">Outbox Pattern</span><span class="skill">Flyway</span>
+          </div>
+        </div>
+        <div class="skill-cat reveal">
+          <h3 class="cat-h"><span class="dot"></span>테스트 &amp; 품질</h3>
+          <p class="cat-sub">동시성·회귀를 코드로 고정</p>
+          <div class="skill-pills">
+            <span class="skill">JUnit 5</span><span class="skill">CountDownLatch</span><span class="skill">Playwright</span><span class="skill">동시성 테스트</span>
+          </div>
+        </div>
+        <div class="skill-cat reveal">
+          <h3 class="cat-h"><span class="dot"></span>최적화 &amp; 협업</h3>
+          <p class="cat-sub">데이터/최적화 도메인과 협업 도구</p>
+          <div class="skill-pills">
+            <span class="skill">OR-Tools</span><span class="skill">CP-SAT</span><span class="skill">Git</span><span class="skill">GitHub</span><span class="skill">IntelliJ IDEA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAREER -->
+  <section id="career">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">CAREER</div>
+        <h2 class="sec-title">경력 · 프로젝트</h2>
+        <p class="sec-sub">부트캠프에서 전담·리드한 백엔드 프로젝트</p>
+      </div>
+      <div class="timeline">
+        <div class="tl-item now reveal">
+          <div class="tl-date tnum">2026.07 – 2026.08</div>
+          <div class="tl-title"><h3>잇다(itda) · 회의 기억 그룹웨어</h3><span class="badge">FLAGSHIP</span></div>
+          <div class="tl-org">원티드 프리온보딩 · 팀 프로젝트 (FE 3 / BE 6) · Backend + PO 겸임</div>
+          <p class="tl-desc">토큰 미터링·인수인계·통합검색·결제/구독 도메인을 헥사고날 아키텍처로 담당. 목킹이 못 잡는 잠재 결함(KST 월 경계 귀속 오차, UNIQUE 위반 시 멱등 no-op 실패)을 셀프 코드리뷰로 선제 발견·수정. usage-based 과금 모델을 PO로 설계.</p>
+          <div class="tl-chips chips"><span class="chip">Java</span><span class="chip">Spring Boot</span><span class="chip">Amazon SQS</span><span class="chip">Outbox</span><span class="chip">Redis</span><span class="chip">Flyway</span></div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-date tnum">2026.04 – 2026.08</div>
+          <div class="tl-title"><h3>Flown · 온라인 강의 결제 서비스</h3></div>
+          <div class="tl-org">원티드 프리온보딩 · 팀 프로젝트 (BE 5) · 결제·주문·이용권·환불 담당</div>
+          <p class="tl-desc">결제 확정 분산 락, 50스레드 동시성 테스트, 환불 2단 락(Redis + DB 비관적 락)을 구현. 트랜잭션 밖으로 PG 호출을 분리해 HikariCP 커넥션 풀 고갈 장애의 재발을 차단. 무음 실패를 metric 알람으로 표면화.</p>
+          <div class="tl-chips chips"><span class="chip">Java</span><span class="chip">Spring Boot</span><span class="chip">JPA</span><span class="chip">Redis</span><span class="chip">MySQL</span><span class="chip">JUnit 5</span></div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-date tnum">2026.04 – 2026.08</div>
+          <div class="tl-title"><h3>Python AI 서버 · 학습 일정·복습 최적화</h3></div>
+          <div class="tl-org">Hard-Click · 데이터/최적화 도메인 · 레포 커밋 1위</div>
+          <p class="tl-desc">CP-SAT 제약 최적화(마감·용량·선수관계·목적함수), FSRS 간격 반복 복습, 설명가능 rule-based 이탈위험 스코어를 구현. INFEASIBLE을 조용히 미루지 않고 부족분을 역산해 정직하게 처리.</p>
+          <div class="tl-chips chips"><span class="chip">Python</span><span class="chip">OR-Tools</span><span class="chip">CP-SAT</span><span class="chip">py-fsrs</span><span class="chip">Clean Architecture</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">EDUCATION</div>
+        <h2 class="sec-title">교육 · 학력</h2>
+      </div>
+      <div class="edu-grid">
+        <div class="edu-card reveal">
+          <div class="edu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+          <div>
+            <div class="edu-when tnum">2026.02 – 2026.08</div>
+            <h3>원티드 프리온보딩 백엔드 부트캠프</h3>
+            <div class="edu-meta">원티드랩 · 수료</div>
+            <p class="edu-desc">Java·Spring·JPA 기반 REST API·도메인 설계를 학습하고, 비동기 이벤트 처리·동시성 테스트를 팀 프로젝트 2건에 직접 적용하며 보완.</p>
+          </div>
+        </div>
+        <div class="edu-card reveal">
+          <div class="edu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg></div>
+          <div>
+            <div class="edu-when tnum">2027.02 졸업예정</div>
+            <h3>을지대학교 빅데이터의료융합학과</h3>
+            <div class="edu-meta">학사 · GPA 3.43 / 4.5</div>
+            <p class="edu-desc">대용량 데이터·통계·SQL 전공. 데이터 처리와 정합성에 대한 관심의 출발점.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIDE -->
+  <section id="side">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">SIDE</div>
+        <h2 class="sec-title">사이드 프로젝트 &amp; 기록</h2>
+      </div>
+      <div class="side-grid">
+        <article class="side-card reveal">
+          <div class="side-tag">Personal</div>
+          <h3>DeployGuard</h3>
+          <p class="desc">Playwright 기반 배포 후 E2E 자동 검증 도구. 배포 성공을 서버 응답이 아니라 실제 핵심 시나리오 동작으로 판정하도록 만든 개인 프로젝트.</p>
+          <div class="chips" style="margin-top:16px"><span class="chip">Playwright</span><span class="chip">Node.js</span><span class="chip">E2E</span></div>
+          <a class="link" href="https://github.com/jongjunn/deployguard" target="_blank" rel="noopener">github.com/jongjunn/deployguard
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+        </article>
+        <article class="side-card reveal">
+          <div class="side-tag">Writing</div>
+          <h3>기술 블로그</h3>
+          <p class="desc">결제 정합성, 멱등 처리, 트랜잭션 경계, 유니크 제약 등 백엔드 설계 판단을 코드 근거와 함께 기록. 대표글 「과금 이후 권한까지: LMS 결제 정합성을 지키는 백엔드 설계」.</p>
+          <div class="chips" style="margin-top:16px"><span class="chip">Backend</span><span class="chip">설계 기록</span><span class="chip">14편+</span></div>
+          <a class="link" href="https://jongjunn.github.io" target="_blank" rel="noopener">jongjunn.github.io
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-card reveal">
+        <div class="eyebrow">CONTACT</div>
+        <h2>함께 정합성을 지키실 팀을 찾습니다</h2>
+        <p>문제의 표면보다 데이터와 상태가 어긋나는 지점을 먼저 정의하고, 원인 수정부터 재발 방지까지 연결하는 백엔드 신입입니다. 2027년 2월 졸업 예정.</p>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="mailto:jongjunny2001@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>jongjunny2001@gmail.com</a>
+          <a class="btn btn-ghost" href="https://github.com/jongjunn" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>© 2026 박종준 (jongjunn). All rights reserved.</span>
+    <div class="foot-links">
+      <a href="https://github.com/jongjunn" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://jongjunn.github.io" target="_blank" rel="noopener">Blog</a>
+      <a href="mailto:jongjunny2001@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+
+<a class="fab" href="mailto:jongjunny2001@gmail.com" aria-label="이메일 보내기">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var s=localStorage.getItem('theme');if(s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))root.classList.add('dark');}catch(e){}
+  document.getElementById('theme').addEventListener('click',function(){root.classList.toggle('dark');try{localStorage.setItem('theme',root.classList.contains('dark')?'dark':'light');}catch(e){}});
+  var burger=document.getElementById('burger'),menu=document.getElementById('mobileMenu');
+  burger.addEventListener('click',function(){menu.classList.toggle('open');});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){menu.classList.remove('open');});});
+  var reveals=[].slice.call(document.querySelectorAll('.reveal'));
+  function show(el){el.classList.add('in');}
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){show(e.target);io.unobserve(e.target);}});},{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
+    reveals.forEach(function(el,i){el.style.transitionDelay=(Math.min(i%3,2)*55)+'ms';var r=el.getBoundingClientRect();if(r.top<(innerHeight||800)*0.94)show(el);else io.observe(el);});
+  }else reveals.forEach(show);
+  setTimeout(function(){reveals.forEach(show);},1600);
+})();
+</script>
+</body>
+</html>
